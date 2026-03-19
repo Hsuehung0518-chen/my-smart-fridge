@@ -3,238 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PBMAS 終極生命調度盤 v2.5 | Life Orchestrator</title>
+    <title>PBMAS 智慧食管家 v2.2 | Interaction Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
-        :root { --pbm-blue: #6366f1; --pbm-indigo: #4f46e5; --pbm-bg: #f8fafc; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--pbm-bg); color: #1e293b; transition: all 0.5s ease; }
-        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-blur: 20px; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 10px 40px rgba(0,0,0,0.03); }
+        :root { --pbm-blue: #6366f1; --pbm-accent: #8b5cf6; --pbm-bg: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--pbm-bg); color: #1e293b; }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-blur: 16px; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 10px 40px rgba(0,0,0,0.04); }
         .neo-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 4px 4px 10px #e2e8f0, -4px -4px 10px #ffffff; }
-        .neo-btn:active { transform: scale(0.96); box-shadow: inset 2px 2px 5px #e2e8f0; }
-        .life-gradient { background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%); }
-        .status-pill { border-radius: 12px; font-size: 10px; font-weight: 800; padding: 2px 8px; text-transform: uppercase; }
-        .animate-pop { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes pop { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .neo-btn:active { box-shadow: inset 2px 2px 5px #e2e8f0, inset -2px -2px 5px #ffffff; transform: scale(0.96); }
+        .status-indicator { width: 5px; height: 100%; position: absolute; left: 0; top: 0; border-radius: 5px 0 0 5px; }
+        .voice-active { animation: pulse-red 1.5s infinite; border: 2px solid #ef4444; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
     </style>
 </head>
-<body class="min-h-screen pb-32">
+<body class="min-h-screen pb-28">
 
     <header class="sticky top-0 z-30 glass-card border-b border-slate-200 px-6 py-4">
-        <div class="max-w-md mx-auto">
-            <div class="flex justify-between items-center mb-4">
-                <h1 class="text-2xl font-black tracking-tighter text-slate-900">PBMAS <span class="text-indigo-600">Life</span></h1>
-                <button onclick="copyUltimatePrompt()" class="life-gradient text-white px-4 py-2 rounded-2xl text-[10px] font-black shadow-lg active:scale-90 transition uppercase tracking-widest">
-                    🚀 終極生命調度 Prompt
-                </button>
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-black tracking-tighter text-slate-900 flex items-center gap-2">
+                    <span class="bg-indigo-600 text-white p-1.5 rounded-lg text-sm">PBM</span> 智慧食管家
+                </h1>
+                <p id="notif-status" class="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-tighter">🔔 提醒功能未開啟 - 點擊啟用</p>
             </div>
-            
-            <div class="grid grid-cols-4 gap-2">
-                <div class="bg-orange-50 p-2 rounded-xl text-center border border-orange-100">
-                    <p class="text-[8px] font-bold text-orange-400 uppercase">Energy</p>
-                    <p id="sumCals" class="text-xs font-black text-orange-600">0k</p>
-                </div>
-                <div id="sleepStatus" class="bg-indigo-50 p-2 rounded-xl text-center border border-indigo-100">
-                    <p class="text-[8px] font-bold text-indigo-400 uppercase">Sleep</p>
-                    <p id="sumSleep" class="text-xs font-black text-indigo-600">0h</p>
-                </div>
-                <div id="stressStatus" class="bg-rose-50 p-2 rounded-xl text-center border border-rose-100">
-                    <p class="text-[8px] font-bold text-rose-400 uppercase">Stress</p>
-                    <p id="sumStress" class="text-xs font-black text-rose-600">0/10</p>
-                </div>
-                <div class="bg-emerald-50 p-2 rounded-xl text-center border border-emerald-100">
-                    <p class="text-[8px] font-bold text-emerald-400 uppercase">Health</p>
-                    <p class="text-xs font-black text-emerald-600">PRO</p>
-                </div>
-            </div>
+            <button onclick="requestNotificationPermission()" class="w-10 h-10 bg-indigo-50 rounded-full flex items-center justify-center text-lg neo-btn">🔔</button>
         </div>
     </header>
 
     <main class="p-5 max-w-md mx-auto space-y-6">
         
-        <section class="grid grid-cols-2 gap-4">
-            <button onclick="openSleepModal()" class="neo-btn bg-white p-5 rounded-[2rem] flex flex-col items-center gap-2 border border-white">
-                <div class="text-2xl">🌙</div>
-                <span class="text-[10px] font-black uppercase tracking-widest text-indigo-600">睡眠紀錄</span>
+        <section class="grid grid-cols-3 gap-3">
+            <button onclick="startScanner()" class="neo-btn bg-white p-4 rounded-3xl flex flex-col items-center gap-2 border border-white">
+                <div class="text-xl">📷</div>
+                <span class="text-[10px] font-black uppercase">掃描</span>
             </button>
-            <button onclick="openStressModal()" class="neo-btn bg-white p-5 rounded-[2rem] flex flex-col items-center gap-2 border border-white">
-                <div class="text-2xl">🧠</div>
-                <span class="text-[10px] font-black uppercase tracking-widest text-rose-600">壓力監測</span>
+            <button id="voiceBtn" onclick="toggleVoiceInput()" class="neo-btn bg-white p-4 rounded-3xl flex flex-col items-center gap-2 border border-white relative">
+                <div id="voiceIcon" class="text-xl">🎙️</div>
+                <span class="text-[10px] font-black uppercase">語音</span>
+            </button>
+            <button onclick="toggleManualForm()" class="neo-btn bg-white p-4 rounded-3xl flex flex-col items-center gap-2 border border-white">
+                <div class="text-xl">✍️</div>
+                <span class="text-[10px] font-black uppercase">手動</span>
             </button>
         </section>
 
-        <section class="glass-card rounded-[2.5rem] p-6 space-y-4">
-            <div class="flex justify-between items-center">
-                <h2 class="text-xs font-black uppercase tracking-widest text-slate-400">Inventory & Energy</h2>
-                <button onclick="toggleManualForm()" class="text-indigo-600 text-xs font-bold">+ 新增食材</button>
-            </div>
+        <div id="voiceStatus" class="hidden glass-card rounded-2xl p-4 text-center border-indigo-200 animate-bounce">
+            <p class="text-sm font-bold text-indigo-600">正在聆聽... 請說「牛奶 2026年3月25號」</p>
+        </div>
+
+        <div class="relative">
+            <input type="text" id="searchInput" oninput="updateUI()" placeholder="搜尋食材..." class="w-full bg-white border border-slate-200 p-4 pl-12 rounded-[2rem] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 transition-all">
+            <span class="absolute left-5 top-4.5 opacity-30">🔍</span>
+        </div>
+
+        <section id="inventoryContainer">
             <div id="itemList" class="space-y-3"></div>
         </section>
-
     </main>
 
-    <div id="sleepModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-6 z-50 backdrop-blur-md">
-        <div class="bg-white rounded-[2.5rem] p-8 w-full max-w-sm shadow-2xl animate-pop">
-            <h3 class="text-xl font-black text-indigo-600 mb-6">睡眠品質追蹤</h3>
-            <div class="space-y-4 mb-8">
-                <div>
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">睡眠時數 (小時)</label>
-                    <input type="number" id="sleepHours" placeholder="例如: 7.5" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm mt-1">
-                </div>
-                <div>
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">品質評分 (1-10)</label>
-                    <input type="range" id="sleepQuality" min="1" max="10" class="w-full mt-2 accent-indigo-600">
-                </div>
-            </div>
-            <div class="flex gap-3">
-                <button onclick="saveSleep()" class="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-bold">紀錄</button>
-                <button onclick="closeModal('sleepModal')" class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold">取消</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="stressModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-6 z-50 backdrop-blur-md">
-        <div class="bg-white rounded-[2.5rem] p-8 w-full max-w-sm shadow-2xl animate-pop">
-            <h3 class="text-xl font-black text-rose-600 mb-6">當前壓力感知</h3>
-            <div class="space-y-4 mb-8">
-                <div>
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">壓力指數 (1-10)</label>
-                    <input type="range" id="stressLevel" min="1" max="10" class="w-full mt-2 accent-rose-600">
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="setMood('焦慮')" class="text-[10px] font-bold px-3 py-1 border rounded-lg hover:bg-rose-50">焦慮</button>
-                    <button onclick="setMood('平靜')" class="text-[10px] font-bold px-3 py-1 border rounded-lg hover:bg-emerald-50">平靜</button>
-                    <button onclick="setMood('疲憊')" class="text-[10px] font-bold px-3 py-1 border rounded-lg hover:bg-amber-50">疲憊</button>
-                </div>
-            </div>
-            <div class="flex gap-3">
-                <button onclick="saveStress()" class="flex-1 py-4 bg-rose-600 text-white rounded-2xl font-bold">紀錄</button>
-                <button onclick="closeModal('stressModal')" class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold">取消</button>
-            </div>
-        </div>
-    </div>
-
     <div id="manualForm" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-6 z-50 backdrop-blur-md">
-        <div class="bg-white rounded-[2.5rem] p-8 w-full max-w-sm shadow-2xl animate-pop">
-            <h3 class="text-xl font-black text-slate-900 mb-6">錄入食材數據</h3>
+        <div class="bg-white rounded-[2.5rem] p-8 w-full max-w-sm shadow-2xl scale-95 opacity-100">
+            <h3 class="text-xl font-black text-slate-900 mb-6">錄入食材</h3>
             <div class="space-y-4 mb-8">
-                <input type="text" id="foodName" placeholder="食材名稱" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm">
-                <input type="number" id="foodCals" placeholder="熱量 (kcal)" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm">
-                <input type="date" id="expiryDate" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm">
+                <input type="text" id="foodName" placeholder="食材名稱" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm focus:ring-2 focus:ring-indigo-100">
+                <input type="date" id="expiryDate" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm focus:ring-2 focus:ring-indigo-100">
             </div>
             <div class="flex gap-3">
-                <button onclick="saveItem()" class="flex-1 py-4 bg-slate-900 text-white rounded-2xl font-bold">存檔</button>
-                <button onclick="toggleManualForm()" class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold">取消</button>
+                <button onclick="saveItem()" class="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-bold active:scale-95 transition">存檔</button>
+                <button onclick="toggleManualForm()" class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold active:scale-95 transition">取消</button>
             </div>
         </div>
     </div>
 
     <script>
-        let inventory = JSON.parse(localStorage.getItem('pbmas_inventory')) || [];
-        let dailyIntake = JSON.parse(localStorage.getItem('pbmas_intake')) || 0;
-        let sleepData = JSON.parse(localStorage.getItem('pbmas_sleep')) || { hours: 0, quality: 0 };
-        let stressData = JSON.parse(localStorage.getItem('pbmas_stress')) || { level: 0, mood: '無' };
+        let inventory = JSON.parse(localStorage.getItem('pbmas_v2_2')) || [];
+        let recognition = null;
 
-        // --- 🚀 終極生命調度引擎 ---
-        function copyUltimatePrompt() {
-            const foodItems = inventory.map(i => i.name).join(', ');
-            const prompt = `Act as an Exclusive Polymath & Life Orchestrator (PBMAS System):
-[DATA SUMMARY]
-- Energy Intake: ${dailyIntake} kcal
-- Soon-to-expire Ingredients: [${foodItems}]
-- Sleep: ${sleepData.hours}h (Quality: ${sleepData.quality}/10)
-- Stress Level: ${stressData.level}/10 (Mood: ${stressData.mood})
-
-[TASK]
-Based on this multi-dimensional data, provide a "Life Optimization Protocol" for today.
-1. Design a meal plan using expiring items.
-2. Recommend a specific workout intensity based on energy vs stress.
-3. Suggest a mindfulness or sleep-prep ritual to lower current stress.
-Focus on integrity and self-reflection. Provide an Eastern quote and a Western scientific tip.`;
+        // --- 語音辨識核心 (Web Speech API) ---
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'zh-TW';
             
-            navigator.clipboard.writeText(prompt);
-            alert("終極生命調度 Prompt 已複製！請貼給您的智伴進行深度分析。");
+            recognition.onresult = (event) => {
+                const text = event.results[0][0].transcript;
+                console.log("語音結果:", text);
+                parseVoiceInput(text);
+                toggleVoiceInput();
+            };
+
+            recognition.onerror = () => toggleVoiceInput();
         }
 
-        // --- 模組邏輯 ---
-        function saveSleep() {
-            sleepData.hours = document.getElementById('sleepHours').value;
-            sleepData.quality = document.getElementById('sleepQuality').value;
-            localStorage.setItem('pbmas_sleep', JSON.stringify(sleepData));
-            updateUI();
-            closeModal('sleepModal');
+        function toggleVoiceInput() {
+            const btn = document.getElementById('voiceBtn');
+            const status = document.getElementById('voiceStatus');
+            if (btn.classList.contains('voice-active')) {
+                btn.classList.remove('voice-active');
+                status.classList.add('hidden');
+                recognition.stop();
+            } else {
+                btn.classList.add('voice-active');
+                status.classList.remove('hidden');
+                recognition.start();
+            }
         }
 
-        function saveStress() {
-            stressData.level = document.getElementById('stressLevel').value;
-            localStorage.setItem('pbmas_stress', JSON.stringify(stressData));
-            updateUI();
-            closeModal('stressModal');
-        }
-
-        function setMood(m) { stressData.mood = m; }
-
-        function updateUI() {
-            // 更新頂部摘要
-            document.getElementById('sumCals').innerText = dailyIntake + 'k';
-            document.getElementById('sumSleep').innerText = sleepData.hours + 'h';
-            document.getElementById('sumStress').innerText = stressData.level + '/10';
+        function parseVoiceInput(text) {
+            // 簡易邏輯：將字串拆分（例如：牛奶 2026年3月20號）
+            const dateMatch = text.match(/(\d{4})年(\d{1,2})月(\d{1,2})[號日]/);
+            const name = text.replace(/(\d{4})年(\d{1,2})月(\d{1,2})[號日]/, '').trim();
             
-            // 更新清單
-            const list = document.getElementById('itemList');
-            list.innerHTML = '';
-            inventory.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+            if (dateMatch) {
+                const formattedDate = `${dateMatch[1]}-${dateMatch[2].padStart(2, '0')}-${dateMatch[3].padStart(2, '0')}`;
+                saveItem(name || "語音食材", formattedDate);
+                alert(`錄入成功: ${name} (效期: ${formattedDate})`);
+            } else {
+                alert(`辨識內容: "${text}"，請包含完整日期（如 2026年3月25號）`);
+            }
+        }
+
+        // --- 推播提醒核心 (Web Notifications API) ---
+        function requestNotificationPermission() {
+            Notification.requestPermission().then(permission => {
+                const status = document.getElementById('notif-status');
+                if (permission === "granted") {
+                    status.innerText = "🔔 提醒功能已就緒";
+                    status.classList.add('text-emerald-500');
+                    checkExpiryAndNotify();
+                }
+            });
+        }
+
+        function checkExpiryAndNotify() {
             inventory.forEach(item => {
+                const daysLeft = Math.ceil((new Date(item.expiry) - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
+                if (daysLeft === 3 || daysLeft === 1) {
+                    new Notification("PBMAS 食材警示", {
+                        body: `您的「${item.name}」還剩 ${daysLeft} 天過期，請盡快處理！`,
+                        icon: "https://cdn-icons-png.flaticon.com/512/706/706164.png"
+                    });
+                }
+            });
+        }
+
+        // --- 基礎 UI 邏輯 ---
+        function updateUI() {
+            localStorage.setItem('pbmas_v2_2', JSON.stringify(inventory));
+            const list = document.getElementById('itemList');
+            const searchQ = document.getElementById('searchInput').value.toLowerCase();
+            
+            let displayData = inventory.filter(item => item.name.toLowerCase().includes(searchQ));
+            displayData.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+            
+            list.innerHTML = '';
+            displayData.forEach(item => {
                 const daysLeft = Math.ceil((new Date(item.expiry) - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
                 const div = document.createElement('div');
                 let color = daysLeft <= 0 ? 'bg-rose-500' : (daysLeft <= 3 ? 'bg-amber-500' : 'bg-emerald-500');
-                div.className = `glass-card rounded-2xl p-4 flex justify-between items-center animate-pop`;
+                
+                div.className = `relative glass-card rounded-3xl p-5 flex justify-between items-center animate-pop bg-white/50`;
                 div.innerHTML = `
-                    <div>
-                        <h4 class="font-black text-slate-800 text-xs">${item.name}</h4>
-                        <span class="text-[9px] font-bold text-slate-400">EXP: ${item.expiry}</span>
+                    <div class="status-indicator ${color}"></div>
+                    <div class="pl-4">
+                        <h4 class="font-black text-slate-800 text-sm">${item.name}</h4>
+                        <p class="text-[10px] text-slate-400 font-mono">EXP: ${item.expiry}</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="consumeItem(${item.id}, ${item.cals})" class="px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-xl text-[9px] font-black uppercase">Eat</button>
-                        <button onclick="deleteItem(${item.id})" class="text-slate-200">✕</button>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[10px] font-black px-2 py-1 rounded-lg ${color} text-white">${daysLeft <= 0 ? 'Expired' : '剩 '+daysLeft+' 天'}</span>
+                        <button onclick="deleteItem(${item.id})" class="text-slate-300 hover:text-rose-500">✕</button>
                     </div>
                 `;
                 list.appendChild(div);
             });
         }
 
-        function consumeItem(id, cals) {
-            dailyIntake += parseInt(cals || 0);
-            inventory = inventory.filter(i => i.id !== id);
-            localStorage.setItem('pbmas_inventory', JSON.stringify(inventory));
-            localStorage.setItem('pbmas_intake', JSON.stringify(dailyIntake));
-            updateUI();
-        }
-
-        function saveItem() {
-            const n = document.getElementById('foodName').value;
-            const c = document.getElementById('foodCals').value;
-            const d = document.getElementById('expiryDate').value;
-            if(n && d) {
-                inventory.push({ id: Date.now(), name: n, cals: c, expiry: d });
-                localStorage.setItem('pbmas_inventory', JSON.stringify(inventory));
-                updateUI();
-                toggleManualForm();
+        function saveItem(name, date) {
+            if (!name || !date) {
+                name = document.getElementById('foodName').value;
+                date = document.getElementById('expiryDate').value;
             }
+            if (!name || !date) return;
+            inventory.push({ id: Date.now(), name, expiry: date });
+            updateUI();
+            if (!document.getElementById('manualForm').classList.contains('hidden')) toggleManualForm();
         }
 
         function deleteItem(id) {
             inventory = inventory.filter(i => i.id !== id);
-            localStorage.setItem('pbmas_inventory', JSON.stringify(inventory));
             updateUI();
         }
 
-        // --- UI 控制 ---
-        function openSleepModal() { document.getElementById('sleepModal').classList.remove('hidden'); document.getElementById('sleepModal').classList.add('flex'); }
-        function openStressModal() { document.getElementById('stressModal').classList.remove('hidden'); document.getElementById('stressModal').classList.add('flex'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
-        function toggleManualForm() { document.getElementById('manualForm').classList.toggle('hidden'); document.getElementById('manualForm').classList.toggle('flex'); }
+        function toggleManualForm() {
+            document.getElementById('manualForm').classList.toggle('hidden');
+            document.getElementById('manualForm').classList.toggle('flex');
+        }
 
+        // 初始化
         updateUI();
     </script>
 </body>
