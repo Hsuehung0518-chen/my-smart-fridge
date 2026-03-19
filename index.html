@@ -3,243 +3,239 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PBMAS Masterpiece | 1% 大師中樞</title>
+    <title>PBMAS 終極生命調度盤 v2.5 | Life Orchestrator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        :root {
-            --phi: 1.618;
-            --pbm-black: #050505;
-            --pbm-accent: #2D5BFF;
-            --pbm-glass: rgba(255, 255, 255, 0.03);
-        }
-
-        body { 
-            background-color: var(--pbm-black); 
-            color: #E2E8F0;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* 1. Prompt Vault 玻璃擬態卡片 */
-        .glass-card {
-            background: var(--pbm-glass);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 24px;
-            transition: all 0.3s ease;
-        }
-
-        /* 2. Live Editor 模擬深色編碼器 */
-        .monaco-lite {
-            background: #121212;
-            font-family: 'Fira Code', 'Cascadia Code', monospace;
-            border-radius: 16px;
-            padding: 20px;
-            color: #9CDCFE;
-            font-size: 13px;
-            border-left: 4px solid var(--pbm-accent);
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
-        }
-
-        /* 3. Component Lab 物理動效按鈕 */
-        .physic-btn {
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            cursor: pointer;
-            user-select: none;
-        }
-        .physic-btn:active {
-            transform: scale(0.92) rotate(-2deg);
-            filter: brightness(1.3);
-            background: rgba(45, 91, 255, 0.1);
-        }
-
-        /* 自定義滑塊：參數化調整專用 */
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 100%;
-            background: rgba(255,255,255,0.1);
-            height: 4px;
-            border-radius: 2px;
-            accent-color: var(--pbm-accent);
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 18px;
-            width: 18px;
-            border-radius: 50%;
-            background: var(--pbm-accent);
-            box-shadow: 0 0 10px rgba(45, 91, 255, 0.8);
-            cursor: pointer;
-        }
-
-        /* 動態霓虹呼吸效果 */
-        .neon-pulse {
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0% { box-shadow: 0 0 5px rgba(45, 91, 255, 0.2); }
-            50% { box-shadow: 0 0 20px rgba(45, 91, 255, 0.5); }
-            100% { box-shadow: 0 0 5px rgba(45, 91, 255, 0.2); }
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        :root { --pbm-blue: #6366f1; --pbm-indigo: #4f46e5; --pbm-bg: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--pbm-bg); color: #1e293b; transition: all 0.5s ease; }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-blur: 20px; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 10px 40px rgba(0,0,0,0.03); }
+        .neo-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 4px 4px 10px #e2e8f0, -4px -4px 10px #ffffff; }
+        .neo-btn:active { transform: scale(0.96); box-shadow: inset 2px 2px 5px #e2e8f0; }
+        .life-gradient { background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%); }
+        .status-pill { border-radius: 12px; font-size: 10px; font-weight: 800; padding: 2px 8px; text-transform: uppercase; }
+        .animate-pop { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     </style>
 </head>
-<body class="pb-36">
+<body class="min-h-screen pb-32">
 
-    <header class="p-6 sticky top-0 z-50 bg-black/70 backdrop-blur-xl border-b border-white/5">
-        <div class="max-w-md mx-auto flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-black tracking-tighter italic">PBMAS <span class="text-blue-500 underline decoration-2 underline-offset-4">1%</span></h1>
-                <p class="text-[9px] uppercase tracking-[0.3em] opacity-40 mt-1 font-bold">Orchestrator Hub</p>
+    <header class="sticky top-0 z-30 glass-card border-b border-slate-200 px-6 py-4">
+        <div class="max-w-md mx-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-2xl font-black tracking-tighter text-slate-900">PBMAS <span class="text-indigo-600">Life</span></h1>
+                <button onclick="copyUltimatePrompt()" class="life-gradient text-white px-4 py-2 rounded-2xl text-[10px] font-black shadow-lg active:scale-90 transition uppercase tracking-widest">
+                    🚀 終極生命調度 Prompt
+                </button>
             </div>
-            <div class="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-                <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
-                <span class="text-[10px] font-bold opacity-70">SYNC ACTIVE</span>
+            
+            <div class="grid grid-cols-4 gap-2">
+                <div class="bg-orange-50 p-2 rounded-xl text-center border border-orange-100">
+                    <p class="text-[8px] font-bold text-orange-400 uppercase">Energy</p>
+                    <p id="sumCals" class="text-xs font-black text-orange-600">0k</p>
+                </div>
+                <div id="sleepStatus" class="bg-indigo-50 p-2 rounded-xl text-center border border-indigo-100">
+                    <p class="text-[8px] font-bold text-indigo-400 uppercase">Sleep</p>
+                    <p id="sumSleep" class="text-xs font-black text-indigo-600">0h</p>
+                </div>
+                <div id="stressStatus" class="bg-rose-50 p-2 rounded-xl text-center border border-rose-100">
+                    <p class="text-[8px] font-bold text-rose-400 uppercase">Stress</p>
+                    <p id="sumStress" class="text-xs font-black text-rose-600">0/10</p>
+                </div>
+                <div class="bg-emerald-50 p-2 rounded-xl text-center border border-emerald-100">
+                    <p class="text-[8px] font-bold text-emerald-400 uppercase">Health</p>
+                    <p class="text-xs font-black text-emerald-600">PRO</p>
+                </div>
             </div>
         </div>
     </header>
 
-    <main class="p-5 space-y-10 max-w-md mx-auto">
-
-        <section class="space-y-4">
-            <div class="flex justify-between items-end px-1">
-                <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-black">01. Prompt Vault</h2>
-                <span class="text-[10px] opacity-30">V 1.0.4</span>
-            </div>
-            <div class="glass-card p-6 space-y-5">
-                <div class="flex justify-between items-start">
-                    <span class="font-bold text-lg">大師級視覺 Prompt</span>
-                    <button onclick="copyPrompt()" class="text-[10px] bg-blue-600/20 text-blue-400 border border-blue-500/30 px-3 py-1 rounded-lg font-bold active:scale-90 transition">COPY</button>
-                </div>
-                <div class="bg-black/40 p-4 rounded-xl border border-white/5">
-                    <p id="targetPrompt" class="text-sm opacity-80 leading-relaxed italic font-light">
-                        "A hyper-realistic masterpiece, <span class="text-blue-400 font-bold">luxury_level: <span id="val-lux">90%</span></span>, lighting: <span class="text-blue-400 font-bold" id="val-light">0.9</span>, cinematic depth-aware shadows..."
-                    </p>
-                </div>
-                <div class="space-y-4 pt-2">
-                    <div class="flex justify-between text-[10px] uppercase font-bold tracking-widest opacity-40">
-                        <label>奢華度參數調整</label>
-                        <span id="lux-label" class="text-blue-400">90%</span>
-                    </div>
-                    <input type="range" min="1" max="100" value="90" oninput="updateLux(this.value)">
-                </div>
-            </div>
+    <main class="p-5 max-w-md mx-auto space-y-6">
+        
+        <section class="grid grid-cols-2 gap-4">
+            <button onclick="openSleepModal()" class="neo-btn bg-white p-5 rounded-[2rem] flex flex-col items-center gap-2 border border-white">
+                <div class="text-2xl">🌙</div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-indigo-600">睡眠紀錄</span>
+            </button>
+            <button onclick="openStressModal()" class="neo-btn bg-white p-5 rounded-[2rem] flex flex-col items-center gap-2 border border-white">
+                <div class="text-2xl">🧠</div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-rose-600">壓力監測</span>
+            </button>
         </section>
 
-        <section class="space-y-4">
-            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-black px-1">02. Live Editor Lite</h2>
-            <div class="monaco-lite shadow-2xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-3 opacity-20 text-[8px] font-mono">JS / TS</div>
-                <div class="flex gap-1.5 mb-4 opacity-40">
-                    <div class="w-2.5 h-2.5 rounded-full bg-[#FF5F56]"></div>
-                    <div class="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]"></div>
-                    <div class="w-2.5 h-2.5 rounded-full bg-[#27C93F]"></div>
-                </div>
-                <pre contenteditable="true" spellcheck="false" class="outline-none leading-relaxed" id="codeEditor">
-<span class="text-pink-500">const</span> <span class="text-blue-400">PBMAS_Engine</span> = {
-  mode: <span class="text-orange-300">'Extreme_Logic'</span>,
-  framework: <span class="text-orange-300">'CoT_ToT'</span>,
-  priority: <span class="text-yellow-400">1</span>,
-  execute: () => <span class="text-green-400">"Success"</span>
-};</pre>
+        <section class="glass-card rounded-[2.5rem] p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xs font-black uppercase tracking-widest text-slate-400">Inventory & Energy</h2>
+                <button onclick="toggleManualForm()" class="text-indigo-600 text-xs font-bold">+ 新增食材</button>
             </div>
-        </section>
-
-        <section class="space-y-4">
-            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-black px-1">03. Component Lab</h2>
-            <div class="grid grid-cols-2 gap-4">
-                <div class="glass-card p-8 flex flex-col items-center justify-center gap-3 physic-btn" onclick="triggerHaptic()">
-                    <div class="w-12 h-12 bg-blue-500/10 rounded-full flex items-center justify-center border border-blue-500/20">
-                        <span class="text-2xl">⚡</span>
-                    </div>
-                    <span class="text-[10px] font-black uppercase tracking-widest opacity-60">彈力觸感</span>
-                </div>
-                <div class="glass-card p-8 flex flex-col items-center justify-center gap-3 physic-btn" onclick="triggerHaptic()">
-                    <div class="w-12 h-12 bg-purple-500/10 rounded-full flex items-center justify-center border border-purple-500/20">
-                        <span class="text-2xl">💎</span>
-                    </div>
-                    <span class="text-[10px] font-black uppercase tracking-widest opacity-60">深度投影</span>
-                </div>
-            </div>
+            <div id="itemList" class="space-y-3"></div>
         </section>
 
     </main>
 
-    <nav class="fixed bottom-8 left-6 right-6 h-20 glass-card flex items-center justify-around px-4 z-50 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-white/20">
-        <button class="flex flex-col items-center gap-1.5 transition-all active:scale-90 group w-16">
-            <span class="text-xl group-hover:scale-110 transition">🛠️</span>
-            <span class="text-[8px] font-black uppercase tracking-tighter opacity-40">Build</span>
-        </button>
-        
-        <div class="relative -top-6">
-            <button onclick="syncToNotebook()" class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(45,91,255,0.6)] active:scale-75 transition-all neon-pulse border-4 border-black">
-                <span class="text-2xl">🚀</span>
-            </button>
-            <div class="absolute -bottom-7 left-1/2 -translate-x-1/2 w-max text-[9px] font-black text-blue-400 tracking-[0.2em]">SYNC</div>
+    <div id="sleepModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-6 z-50 backdrop-blur-md">
+        <div class="bg-white rounded-[2.5rem] p-8 w-full max-w-sm shadow-2xl animate-pop">
+            <h3 class="text-xl font-black text-indigo-600 mb-6">睡眠品質追蹤</h3>
+            <div class="space-y-4 mb-8">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">睡眠時數 (小時)</label>
+                    <input type="number" id="sleepHours" placeholder="例如: 7.5" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm mt-1">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">品質評分 (1-10)</label>
+                    <input type="range" id="sleepQuality" min="1" max="10" class="w-full mt-2 accent-indigo-600">
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="saveSleep()" class="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-bold">紀錄</button>
+                <button onclick="closeModal('sleepModal')" class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold">取消</button>
+            </div>
         </div>
+    </div>
 
-        <button class="flex flex-col items-center gap-1.5 transition-all active:scale-90 group w-16 opacity-40">
-            <span class="text-xl">🧬</span>
-            <span class="text-[8px] font-black uppercase tracking-tighter">Vault</span>
-        </button>
-    </nav>
+    <div id="stressModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-6 z-50 backdrop-blur-md">
+        <div class="bg-white rounded-[2.5rem] p-8 w-full max-w-sm shadow-2xl animate-pop">
+            <h3 class="text-xl font-black text-rose-600 mb-6">當前壓力感知</h3>
+            <div class="space-y-4 mb-8">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">壓力指數 (1-10)</label>
+                    <input type="range" id="stressLevel" min="1" max="10" class="w-full mt-2 accent-rose-600">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setMood('焦慮')" class="text-[10px] font-bold px-3 py-1 border rounded-lg hover:bg-rose-50">焦慮</button>
+                    <button onclick="setMood('平靜')" class="text-[10px] font-bold px-3 py-1 border rounded-lg hover:bg-emerald-50">平靜</button>
+                    <button onclick="setMood('疲憊')" class="text-[10px] font-bold px-3 py-1 border rounded-lg hover:bg-amber-50">疲憊</button>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="saveStress()" class="flex-1 py-4 bg-rose-600 text-white rounded-2xl font-bold">紀錄</button>
+                <button onclick="closeModal('stressModal')" class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="manualForm" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-6 z-50 backdrop-blur-md">
+        <div class="bg-white rounded-[2.5rem] p-8 w-full max-w-sm shadow-2xl animate-pop">
+            <h3 class="text-xl font-black text-slate-900 mb-6">錄入食材數據</h3>
+            <div class="space-y-4 mb-8">
+                <input type="text" id="foodName" placeholder="食材名稱" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm">
+                <input type="number" id="foodCals" placeholder="熱量 (kcal)" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm">
+                <input type="date" id="expiryDate" class="w-full bg-slate-50 border-none p-4 rounded-2xl text-sm">
+            </div>
+            <div class="flex gap-3">
+                <button onclick="saveItem()" class="flex-1 py-4 bg-slate-900 text-white rounded-2xl font-bold">存檔</button>
+                <button onclick="toggleManualForm()" class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold">取消</button>
+            </div>
+        </div>
+    </div>
 
     <script>
-        // --- 核心邏輯：參數化更新 ---
-        function updateLux(val) {
-            // 更新百分比標籤
-            document.getElementById('lux-label').innerText = val + '%';
-            document.getElementById('val-lux').innerText = val + '%';
+        let inventory = JSON.parse(localStorage.getItem('pbmas_inventory')) || [];
+        let dailyIntake = JSON.parse(localStorage.getItem('pbmas_intake')) || 0;
+        let sleepData = JSON.parse(localStorage.getItem('pbmas_sleep')) || { hours: 0, quality: 0 };
+        let stressData = JSON.parse(localStorage.getItem('pbmas_stress')) || { level: 0, mood: '無' };
+
+        // --- 🚀 終極生命調度引擎 ---
+        function copyUltimatePrompt() {
+            const foodItems = inventory.map(i => i.name).join(', ');
+            const prompt = `Act as an Exclusive Polymath & Life Orchestrator (PBMAS System):
+[DATA SUMMARY]
+- Energy Intake: ${dailyIntake} kcal
+- Soon-to-expire Ingredients: [${foodItems}]
+- Sleep: ${sleepData.hours}h (Quality: ${sleepData.quality}/10)
+- Stress Level: ${stressData.level}/10 (Mood: ${stressData.mood})
+
+[TASK]
+Based on this multi-dimensional data, provide a "Life Optimization Protocol" for today.
+1. Design a meal plan using expiring items.
+2. Recommend a specific workout intensity based on energy vs stress.
+3. Suggest a mindfulness or sleep-prep ritual to lower current stress.
+Focus on integrity and self-reflection. Provide an Eastern quote and a Western scientific tip.`;
             
-            // 同步計算光影參數 (以 0.1 為單位)
-            const lightVal = (val / 100).toFixed(1);
-            document.getElementById('val-light').innerText = lightVal;
-            
-            // 觸發輕微震動回饋 (行動端)
-            if (val % 10 === 0) triggerHaptic(10);
+            navigator.clipboard.writeText(prompt);
+            alert("終極生命調度 Prompt 已複製！請貼給您的智伴進行深度分析。");
         }
 
-        // --- 核心邏輯：一鍵同步與匯出 ---
-        function syncToNotebook() {
-            const promptContent = document.getElementById('targetPrompt').innerText;
-            const codeContent = document.getElementById('codeEditor').innerText;
-            
-            const syncData = {
-                header: "PBMAS_EXPORT_DATA",
-                timestamp: new Date().toLocaleString(),
-                payload: {
-                    active_prompt: promptContent,
-                    custom_code: codeContent
-                }
-            };
-
-            // 模擬同步動畫
-            const btn = event.currentTarget;
-            btn.innerHTML = '⌛';
-            
-            setTimeout(() => {
-                btn.innerHTML = '✅';
-                console.log("NotebookLM Sync Data:", JSON.stringify(syncData, null, 2));
-                alert("🚀 同步成功！\n數據已格式化為 NotebookLM 規範，並保存至 Console。");
-                setTimeout(() => btn.innerHTML = '🚀', 2000);
-            }, 800);
+        // --- 模組邏輯 ---
+        function saveSleep() {
+            sleepData.hours = document.getElementById('sleepHours').value;
+            sleepData.quality = document.getElementById('sleepQuality').value;
+            localStorage.setItem('pbmas_sleep', JSON.stringify(sleepData));
+            updateUI();
+            closeModal('sleepModal');
         }
 
-        // --- 輔助功能：複製與震動 ---
-        function copyPrompt() {
-            const text = document.getElementById('targetPrompt').innerText;
-            navigator.clipboard.writeText(text).then(() => {
-                alert("✨ Masterpiece Prompt 已複製到剪貼簿！");
+        function saveStress() {
+            stressData.level = document.getElementById('stressLevel').value;
+            localStorage.setItem('pbmas_stress', JSON.stringify(stressData));
+            updateUI();
+            closeModal('stressModal');
+        }
+
+        function setMood(m) { stressData.mood = m; }
+
+        function updateUI() {
+            // 更新頂部摘要
+            document.getElementById('sumCals').innerText = dailyIntake + 'k';
+            document.getElementById('sumSleep').innerText = sleepData.hours + 'h';
+            document.getElementById('sumStress').innerText = stressData.level + '/10';
+            
+            // 更新清單
+            const list = document.getElementById('itemList');
+            list.innerHTML = '';
+            inventory.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+            inventory.forEach(item => {
+                const daysLeft = Math.ceil((new Date(item.expiry) - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
+                const div = document.createElement('div');
+                let color = daysLeft <= 0 ? 'bg-rose-500' : (daysLeft <= 3 ? 'bg-amber-500' : 'bg-emerald-500');
+                div.className = `glass-card rounded-2xl p-4 flex justify-between items-center animate-pop`;
+                div.innerHTML = `
+                    <div>
+                        <h4 class="font-black text-slate-800 text-xs">${item.name}</h4>
+                        <span class="text-[9px] font-bold text-slate-400">EXP: ${item.expiry}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="consumeItem(${item.id}, ${item.cals})" class="px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-xl text-[9px] font-black uppercase">Eat</button>
+                        <button onclick="deleteItem(${item.id})" class="text-slate-200">✕</button>
+                    </div>
+                `;
+                list.appendChild(div);
             });
-            triggerHaptic(30);
         }
 
-        function triggerHaptic(ms = 20) {
-            if (window.navigator && window.navigator.vibrate) {
-                window.navigator.vibrate(ms);
+        function consumeItem(id, cals) {
+            dailyIntake += parseInt(cals || 0);
+            inventory = inventory.filter(i => i.id !== id);
+            localStorage.setItem('pbmas_inventory', JSON.stringify(inventory));
+            localStorage.setItem('pbmas_intake', JSON.stringify(dailyIntake));
+            updateUI();
+        }
+
+        function saveItem() {
+            const n = document.getElementById('foodName').value;
+            const c = document.getElementById('foodCals').value;
+            const d = document.getElementById('expiryDate').value;
+            if(n && d) {
+                inventory.push({ id: Date.now(), name: n, cals: c, expiry: d });
+                localStorage.setItem('pbmas_inventory', JSON.stringify(inventory));
+                updateUI();
+                toggleManualForm();
             }
         }
+
+        function deleteItem(id) {
+            inventory = inventory.filter(i => i.id !== id);
+            localStorage.setItem('pbmas_inventory', JSON.stringify(inventory));
+            updateUI();
+        }
+
+        // --- UI 控制 ---
+        function openSleepModal() { document.getElementById('sleepModal').classList.remove('hidden'); document.getElementById('sleepModal').classList.add('flex'); }
+        function openStressModal() { document.getElementById('stressModal').classList.remove('hidden'); document.getElementById('stressModal').classList.add('flex'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
+        function toggleManualForm() { document.getElementById('manualForm').classList.toggle('hidden'); document.getElementById('manualForm').classList.toggle('flex'); }
+
+        updateUI();
     </script>
 </body>
 </html>
