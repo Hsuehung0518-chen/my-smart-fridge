@@ -10,165 +10,234 @@
             --phi: 1.618;
             --pbm-black: #050505;
             --pbm-accent: #2D5BFF;
+            --pbm-glass: rgba(255, 255, 255, 0.03);
         }
 
         body { 
             background-color: var(--pbm-black); 
             color: #E2E8F0;
-            font-family: 'Inter', -apple-system, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* 1. Prompt Vault 參數化調整視覺 */
+        /* 1. Prompt Vault 玻璃擬態卡片 */
         .glass-card {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--pbm-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 24px;
+            transition: all 0.3s ease;
         }
 
-        /* 2. Live Editor 模擬編碼器 */
+        /* 2. Live Editor 模擬深色編碼器 */
         .monaco-lite {
-            background: #1e1e1e;
-            font-family: 'Fira Code', monospace;
-            border-radius: 12px;
-            padding: 15px;
+            background: #121212;
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+            border-radius: 16px;
+            padding: 20px;
             color: #9CDCFE;
             font-size: 13px;
             border-left: 4px solid var(--pbm-accent);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
         }
 
-        /* 3. Component Lab 物理動效模擬 */
+        /* 3. Component Lab 物理動效按鈕 */
         .physic-btn {
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             cursor: pointer;
+            user-select: none;
         }
         .physic-btn:active {
-            transform: scale(0.9) rotate(-3deg);
-            filter: brightness(1.2);
+            transform: scale(0.92) rotate(-2deg);
+            filter: brightness(1.3);
+            background: rgba(45, 91, 255, 0.1);
         }
 
-        /* 滑塊自定義樣式 */
+        /* 自定義滑塊：參數化調整專用 */
         input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            height: 4px;
+            border-radius: 2px;
             accent-color: var(--pbm-accent);
         }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: var(--pbm-accent);
+            box-shadow: 0 0 10px rgba(45, 91, 255, 0.8);
+            cursor: pointer;
+        }
 
-        /* 隱藏捲動條但保留功能 */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
+        /* 動態霓虹呼吸效果 */
+        .neon-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px rgba(45, 91, 255, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(45, 91, 255, 0.5); }
+            100% { box-shadow: 0 0 5px rgba(45, 91, 255, 0.2); }
+        }
     </style>
 </head>
-<body class="pb-32">
+<body class="pb-36">
 
-    <header class="p-6 sticky top-0 z-50 bg-black/50 backdrop-blur-md border-b border-white/10">
-        <div class="flex justify-between items-center">
-            <h1 class="text-xl font-black tracking-tighter italic">PBMAS <span class="text-blue-500">1%</span></h1>
-            <div class="flex gap-2">
-                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                <span class="text-[10px] uppercase tracking-widest opacity-50">System Live</span>
+    <header class="p-6 sticky top-0 z-50 bg-black/70 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-black tracking-tighter italic">PBMAS <span class="text-blue-500 underline decoration-2 underline-offset-4">1%</span></h1>
+                <p class="text-[9px] uppercase tracking-[0.3em] opacity-40 mt-1 font-bold">Orchestrator Hub</p>
+            </div>
+            <div class="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+                <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+                <span class="text-[10px] font-bold opacity-70">SYNC ACTIVE</span>
             </div>
         </div>
     </header>
 
-    <main class="p-5 space-y-8 max-w-md mx-auto">
+    <main class="p-5 space-y-10 max-w-md mx-auto">
 
-        <section>
-            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-bold mb-4">01. Prompt Vault</h2>
-            <div class="glass-card p-6 space-y-4">
-                <div class="flex justify-between items-center">
-                    <span class="font-bold">高級寫真 Prompt</span>
-                    <button class="text-xs bg-white/10 px-2 py-1 rounded" onclick="copyPrompt()">複製</button>
+        <section class="space-y-4">
+            <div class="flex justify-between items-end px-1">
+                <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-black">01. Prompt Vault</h2>
+                <span class="text-[10px] opacity-30">V 1.0.4</span>
+            </div>
+            <div class="glass-card p-6 space-y-5">
+                <div class="flex justify-between items-start">
+                    <span class="font-bold text-lg">大師級視覺 Prompt</span>
+                    <button onclick="copyPrompt()" class="text-[10px] bg-blue-600/20 text-blue-400 border border-blue-500/30 px-3 py-1 rounded-lg font-bold active:scale-90 transition">COPY</button>
                 </div>
-                <p id="targetPrompt" class="text-sm opacity-70 leading-relaxed italic">
-                    "A masterpiece portrait, lighting intensity: <span id="val-light">0.8</span>, luxury level: <span id="val-lux">High</span>..."
-                </p>
-                <div class="space-y-3 pt-4 border-t border-white/10">
-                    <div class="flex justify-between text-[10px] opacity-50">
-                        <label>奢華度 (Luxury Level)</label>
-                        <span id="lux-label">90%</span>
+                <div class="bg-black/40 p-4 rounded-xl border border-white/5">
+                    <p id="targetPrompt" class="text-sm opacity-80 leading-relaxed italic font-light">
+                        "A hyper-realistic masterpiece, <span class="text-blue-400 font-bold">luxury_level: <span id="val-lux">90%</span></span>, lighting: <span class="text-blue-400 font-bold" id="val-light">0.9</span>, cinematic depth-aware shadows..."
+                    </p>
+                </div>
+                <div class="space-y-4 pt-2">
+                    <div class="flex justify-between text-[10px] uppercase font-bold tracking-widest opacity-40">
+                        <label>奢華度參數調整</label>
+                        <span id="lux-label" class="text-blue-400">90%</span>
                     </div>
-                    <input type="range" class="w-full" oninput="updateLux(this.value)">
+                    <input type="range" min="1" max="100" value="90" oninput="updateLux(this.value)">
                 </div>
             </div>
         </section>
 
-        <section>
-            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-bold mb-4">02. Live Editor Lite</h2>
-            <div class="monaco-lite shadow-2xl">
-                <div class="flex gap-1.5 mb-3 opacity-30">
-                    <div class="w-2 h-2 rounded-full bg-red-500"></div>
-                    <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
-                    <div class="w-2 h-2 rounded-full bg-green-500"></div>
+        <section class="space-y-4">
+            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-black px-1">02. Live Editor Lite</h2>
+            <div class="monaco-lite shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-3 opacity-20 text-[8px] font-mono">JS / TS</div>
+                <div class="flex gap-1.5 mb-4 opacity-40">
+                    <div class="w-2.5 h-2.5 rounded-full bg-[#FF5F56]"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-[#27C93F]"></div>
                 </div>
-                <pre contenteditable="true" class="outline-none" id="codeEditor">
-<span class="text-purple-400">const</span> <span class="text-blue-300">PBMAS</span> = {
-  status: <span class="text-orange-300">'Extreme'</span>,
-  logic: <span class="text-orange-300">'Chain-of-Thought'</span>,
-  render: () => <span class="text-green-300">"Masterpiece"</span>
+                <pre contenteditable="true" spellcheck="false" class="outline-none leading-relaxed" id="codeEditor">
+<span class="text-pink-500">const</span> <span class="text-blue-400">PBMAS_Engine</span> = {
+  mode: <span class="text-orange-300">'Extreme_Logic'</span>,
+  framework: <span class="text-orange-300">'CoT_ToT'</span>,
+  priority: <span class="text-yellow-400">1</span>,
+  execute: () => <span class="text-green-400">"Success"</span>
 };</pre>
             </div>
         </section>
 
-        <section>
-            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-bold mb-4">03. Component Lab</h2>
+        <section class="space-y-4">
+            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-black px-1">03. Component Lab</h2>
             <div class="grid grid-cols-2 gap-4">
-                <div class="glass-card p-6 flex flex-col items-center justify-center gap-2 physic-btn">
-                    <span class="text-2xl">⚡</span>
-                    <span class="text-[10px] font-bold">彈力互動</span>
+                <div class="glass-card p-8 flex flex-col items-center justify-center gap-3 physic-btn" onclick="triggerHaptic()">
+                    <div class="w-12 h-12 bg-blue-500/10 rounded-full flex items-center justify-center border border-blue-500/20">
+                        <span class="text-2xl">⚡</span>
+                    </div>
+                    <span class="text-[10px] font-black uppercase tracking-widest opacity-60">彈力觸感</span>
                 </div>
-                <div class="glass-card p-6 flex flex-col items-center justify-center gap-2 physic-btn" onclick="triggerImpact()">
-                    <span class="text-2xl">💎</span>
-                    <span class="text-[10px] font-bold">深度陰影</span>
+                <div class="glass-card p-8 flex flex-col items-center justify-center gap-3 physic-btn" onclick="triggerHaptic()">
+                    <div class="w-12 h-12 bg-purple-500/10 rounded-full flex items-center justify-center border border-purple-500/20">
+                        <span class="text-2xl">💎</span>
+                    </div>
+                    <span class="text-[10px] font-black uppercase tracking-widest opacity-60">深度投影</span>
                 </div>
             </div>
         </section>
 
     </main>
 
-    <nav class="fixed bottom-6 left-5 right-5 h-20 glass-card flex items-center justify-around px-4 z-50">
-        <button class="flex flex-col items-center gap-1 opacity-100">
-            <span class="text-xl">🛠️</span>
-            <span class="text-[9px] font-bold uppercase">Build</span>
+    <nav class="fixed bottom-8 left-6 right-6 h-20 glass-card flex items-center justify-around px-4 z-50 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-white/20">
+        <button class="flex flex-col items-center gap-1.5 transition-all active:scale-90 group w-16">
+            <span class="text-xl group-hover:scale-110 transition">🛠️</span>
+            <span class="text-[8px] font-black uppercase tracking-tighter opacity-40">Build</span>
         </button>
-        <button onclick="syncData()" class="w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(45,91,255,0.5)] active:scale-90 transition">
-            <span class="text-2xl">🚀</span>
-        </button>
-        <button class="flex flex-col items-center gap-1 opacity-40">
+        
+        <div class="relative -top-6">
+            <button onclick="syncToNotebook()" class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(45,91,255,0.6)] active:scale-75 transition-all neon-pulse border-4 border-black">
+                <span class="text-2xl">🚀</span>
+            </button>
+            <div class="absolute -bottom-7 left-1/2 -translate-x-1/2 w-max text-[9px] font-black text-blue-400 tracking-[0.2em]">SYNC</div>
+        </div>
+
+        <button class="flex flex-col items-center gap-1.5 transition-all active:scale-90 group w-16 opacity-40">
             <span class="text-xl">🧬</span>
-            <span class="text-[9px] font-bold uppercase">Sync</span>
+            <span class="text-[8px] font-black uppercase tracking-tighter">Vault</span>
         </button>
     </nav>
 
     <script>
-        // 參數化更新邏輯
+        // --- 核心邏輯：參數化更新 ---
         function updateLux(val) {
+            // 更新百分比標籤
             document.getElementById('lux-label').innerText = val + '%';
-            const luxText = val > 70 ? 'Extreme' : (val > 40 ? 'High' : 'Standard');
-            document.getElementById('val-lux').innerText = luxText;
-            document.getElementById('val-light').innerText = (val / 100).toFixed(1);
+            document.getElementById('val-lux').innerText = val + '%';
+            
+            // 同步計算光影參數 (以 0.1 為單位)
+            const lightVal = (val / 100).toFixed(1);
+            document.getElementById('val-light').innerText = lightVal;
+            
+            // 觸發輕微震動回饋 (行動端)
+            if (val % 10 === 0) triggerHaptic(10);
         }
 
-        // 模擬同步功能
-        function syncData() {
-            const data = {
-                prompt: document.getElementById('targetPrompt').innerText,
-                code: document.getElementById('codeEditor').innerText,
-                timestamp: new Date().toISOString()
+        // --- 核心邏輯：一鍵同步與匯出 ---
+        function syncToNotebook() {
+            const promptContent = document.getElementById('targetPrompt').innerText;
+            const codeContent = document.getElementById('codeEditor').innerText;
+            
+            const syncData = {
+                header: "PBMAS_EXPORT_DATA",
+                timestamp: new Date().toLocaleString(),
+                payload: {
+                    active_prompt: promptContent,
+                    custom_code: codeContent
+                }
             };
-            console.log("One-Tap Syncing...", data);
-            alert("✅ 已導出為 JSON 並同步至 NotebookLM 規範格式");
+
+            // 模擬同步動畫
+            const btn = event.currentTarget;
+            btn.innerHTML = '⌛';
+            
+            setTimeout(() => {
+                btn.innerHTML = '✅';
+                console.log("NotebookLM Sync Data:", JSON.stringify(syncData, null, 2));
+                alert("🚀 同步成功！\n數據已格式化為 NotebookLM 規範，並保存至 Console。");
+                setTimeout(() => btn.innerHTML = '🚀', 2000);
+            }, 800);
         }
 
-        // 模擬複製功能
+        // --- 輔助功能：複製與震動 ---
         function copyPrompt() {
             const text = document.getElementById('targetPrompt').innerText;
-            navigator.clipboard.writeText(text);
-            alert("Prompt 已複製到剪貼簿！");
+            navigator.clipboard.writeText(text).then(() => {
+                alert("✨ Masterpiece Prompt 已複製到剪貼簿！");
+            });
+            triggerHaptic(30);
         }
 
-        // 物理碰撞感反饋
-        function triggerImpact() {
-            if (window.navigator.vibrate) {
-                window.navigator.vibrate(20); // 行動端輕微震動
+        function triggerHaptic(ms = 20) {
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(ms);
             }
         }
     </script>
