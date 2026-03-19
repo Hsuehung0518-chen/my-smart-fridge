@@ -3,348 +3,174 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PBMAS 智慧食管家 v2.0 | 專業版</title>
+    <title>PBMAS Masterpiece | 1% 大師中樞</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/html5-qrcode"></script>
     <style>
-        /* 定義黃金比例與專業色調 */
         :root {
             --phi: 1.618;
-            --pbm-blue: #2D5BFF;
-            --pbm-bg: #F0F4F8; /* 柔和背景色 */
-            --expiry-red: #ef4444;
-            --expiry-yellow: #f59e0b;
-            --expiry-green: #10b981;
+            --pbm-black: #050505;
+            --pbm-accent: #2D5BFF;
         }
 
         body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--pbm-bg);
-            color: #334155;
-            -webkit-font-smoothing: antialiased;
+            background-color: var(--pbm-black); 
+            color: #E2E8F0;
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
         }
 
-        /* 效期狀態邊框 */
-        .expiry-red { border-left: 6px solid var(--expiry-red); }
-        .expiry-yellow { border-left: 6px solid var(--expiry-yellow); }
-        .expiry-green { border-left: 6px solid var(--expiry-green); }
-
-        /* --- 新擬物化 (Neomorphic) 風格 --- */
-        /* 浮起效果 (用於卡片、未點擊按鈕) */
-        .neo-shadow-out {
-            background: var(--pbm-bg);
-            box-shadow: 6px 6px 12px #d1d9e6, -6px -6px 12px #ffffff;
+        /* 1. Prompt Vault 參數化調整視覺 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
         }
 
-        /* 下陷效果 (用於手動輸入按鈕 border) */
-        .neo-shadow-in-border {
-            border: 1px solid rgba(255,255,255,0.6);
-            box-shadow: inset 2px 2px 5px #d1d9e6, inset -2px -2px 5px #ffffff;
-        }
-
-        /* 主按鈕浮起與點擊下陷互動 */
-        .btn-pbm-main {
-            background: var(--pbm-blue);
-            color: white;
-            box-shadow: 4px 4px 10px rgba(45, 91, 255, 0.3);
-            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .btn-pbm-main:active {
-            box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.2);
-            transform: scale(0.97);
-        }
-
-        /* 食材卡片深度感 */
-        .food-card {
-            background: white;
-            border-radius: 18px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.03);
-            transition: transform 0.2s;
-        }
-
-        /* 手機端防文字溢出 */
-        .truncate-name {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 180px;
-        }
-
-        /* QR 掃描區域樣式 */
-        #qr-reader {
-            width: 100%;
+        /* 2. Live Editor 模擬編碼器 */
+        .monaco-lite {
+            background: #1e1e1e;
+            font-family: 'Fira Code', monospace;
             border-radius: 12px;
-            overflow: hidden;
-            border: none !important;
+            padding: 15px;
+            color: #9CDCFE;
+            font-size: 13px;
+            border-left: 4px solid var(--pbm-accent);
         }
-        #qr-reader__dashboard {
-            padding: 10px !important;
+
+        /* 3. Component Lab 物理動效模擬 */
+        .physic-btn {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
         }
-        #qr-reader__camera_permission_button {
-            background-color: var(--pbm-blue);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            border: none;
+        .physic-btn:active {
+            transform: scale(0.9) rotate(-3deg);
+            filter: brightness(1.2);
         }
+
+        /* 滑塊自定義樣式 */
+        input[type=range] {
+            accent-color: var(--pbm-accent);
+        }
+
+        /* 隱藏捲動條但保留功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
     </style>
 </head>
-<body class="min-h-screen pb-24">
+<body class="pb-32">
 
-    <header class="bg-white/90 backdrop-blur-sm sticky top-0 z-10 border-b border-slate-100">
-        <div class="max-w-md mx-auto p-4 flex items-center justify-between">
-            <div>
-                <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">
-                    ❄️ <span class="text-blue-600">PBMAS</span> 食管家
-                </h1>
-                <p class="text-xs text-slate-500 font-medium mt-0.5">誠實面對食材邊界，是智者的表現</p>
+    <header class="p-6 sticky top-0 z-50 bg-black/50 backdrop-blur-md border-b border-white/10">
+        <div class="flex justify-between items-center">
+            <h1 class="text-xl font-black tracking-tighter italic">PBMAS <span class="text-blue-500">1%</span></h1>
+            <div class="flex gap-2">
+                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                <span class="text-[10px] uppercase tracking-widest opacity-50">System Live</span>
             </div>
-            <span class="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-full font-bold">Pro</span>
         </div>
     </header>
 
-    <main class="p-4 max-w-md mx-auto space-y-6">
-        
-        <div class="neo-shadow-out rounded-2xl p-5 border border-white/50">
-            <h2 class="font-bold mb-4 text-slate-800 text-sm flex items-center gap-2">
-                <span class="text-lg">➕</span> 建立新紀錄
-            </h2>
-            
-            <div id="qr-scanner-container" class="hidden mb-4 rounded-xl overflow-hidden border-2 border-dashed border-slate-300 bg-white p-2">
-                <div id="qr-reader"></div>
-                <button onclick="stopScanner()" class="w-full mt-2 bg-slate-100 text-slate-600 py-2 rounded-lg text-sm">取消掃描</button>
-            </div>
+    <main class="p-5 space-y-8 max-w-md mx-auto">
 
-            <div class="flex gap-3">
-                <button onclick="startScanner()" class="flex-1 btn-pbm-main py-3 rounded-xl font-bold active:scale-95 transition flex items-center justify-center gap-2">
-                    <span>📷</span> QR 碼掃描
-                </button>
-                <button onclick="toggleManualForm()" class="px-5 py-3 neo-shadow-in-border text-blue-600 rounded-xl font-medium active:bg-white/50">
-                    手動輸入
-                </button>
-            </div>
-        </div>
-
-        <div id="inventoryContainer">
-            <div class="flex items-center justify-between mb-4 px-1">
-                <h2 class="font-bold text-slate-800 flex items-center gap-2">
-                    <span class="text-lg">🍎</span> 現有食材庫
-                </h2>
-                <span id="itemCount" class="text-xs font-bold bg-slate-200 text-slate-600 px-3 py-1 rounded-full">0 項</span>
-            </div>
-            
-            <div id="itemList" class="space-y-4">
+        <section>
+            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-bold mb-4">01. Prompt Vault</h2>
+            <div class="glass-card p-6 space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold">高級寫真 Prompt</span>
+                    <button class="text-xs bg-white/10 px-2 py-1 rounded" onclick="copyPrompt()">複製</button>
                 </div>
-        </div>
+                <p id="targetPrompt" class="text-sm opacity-70 leading-relaxed italic">
+                    "A masterpiece portrait, lighting intensity: <span id="val-light">0.8</span>, luxury level: <span id="val-lux">High</span>..."
+                </p>
+                <div class="space-y-3 pt-4 border-t border-white/10">
+                    <div class="flex justify-between text-[10px] opacity-50">
+                        <label>奢華度 (Luxury Level)</label>
+                        <span id="lux-label">90%</span>
+                    </div>
+                    <input type="range" class="w-full" oninput="updateLux(this.value)">
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-bold mb-4">02. Live Editor Lite</h2>
+            <div class="monaco-lite shadow-2xl">
+                <div class="flex gap-1.5 mb-3 opacity-30">
+                    <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                    <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                    <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                </div>
+                <pre contenteditable="true" class="outline-none" id="codeEditor">
+<span class="text-purple-400">const</span> <span class="text-blue-300">PBMAS</span> = {
+  status: <span class="text-orange-300">'Extreme'</span>,
+  logic: <span class="text-orange-300">'Chain-of-Thought'</span>,
+  render: () => <span class="text-green-300">"Masterpiece"</span>
+};</pre>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xs uppercase tracking-[0.2em] text-blue-400 font-bold mb-4">03. Component Lab</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="glass-card p-6 flex flex-col items-center justify-center gap-2 physic-btn">
+                    <span class="text-2xl">⚡</span>
+                    <span class="text-[10px] font-bold">彈力互動</span>
+                </div>
+                <div class="glass-card p-6 flex flex-col items-center justify-center gap-2 physic-btn" onclick="triggerImpact()">
+                    <span class="text-2xl">💎</span>
+                    <span class="text-[10px] font-bold">深度陰影</span>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <div id="manualForm" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50 backdrop-blur-smtransition-opacity duration-300">
-        <div class="bg-white rounded-3xl p-7 w-full max-w-sm shadow-2xl scale-95 opacity-0 transition-all duration-300 form-content">
-            <h3 class="text-lg font-bold mb-5 text-slate-900">新增食材</h3>
-            <div class="space-y-4 mb-6">
-                <input type="text" id="foodName" placeholder="食材名稱 (例: 牛奶)" class="w-full border border-slate-200 p-4 rounded-xl focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition">
-                <input type="date" id="expiryDate" class="w-full border border-slate-200 p-4 rounded-xl focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition">
-            </div>
-            <div class="flex gap-3">
-                <button onclick="saveItem()" class="flex-1 btn-pbm-main py-3 rounded-xl font-bold">儲存</button>
-                <button onclick="toggleManualForm()" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-xl font-medium">取消</button>
-            </div>
-        </div>
-    </div>
-
-    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-slate-100 flex justify-around p-3 pb-6 z-10 shadow-[0_-5px_20px_rgba(0,0,0,0.02)]">
-        <button class="flex flex-col items-center justify-center gap-1 text-blue-600 w-20">
-            <span class="text-xl">🏠</span>
-            <span class="font-bold text-[11px]">首頁</span>
+    <nav class="fixed bottom-6 left-5 right-5 h-20 glass-card flex items-center justify-around px-4 z-50">
+        <button class="flex flex-col items-center gap-1 opacity-100">
+            <span class="text-xl">🛠️</span>
+            <span class="text-[9px] font-bold uppercase">Build</span>
         </button>
-        <button onclick="exportData()" class="flex flex-col items-center justify-center gap-1 text-slate-500 w-20 active:text-blue-500">
-            <span class="text-xl">💾</span>
-            <span class="font-medium text-[11px]">導出歸檔</span>
+        <button onclick="syncData()" class="w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(45,91,255,0.5)] active:scale-90 transition">
+            <span class="text-2xl">🚀</span>
         </button>
-        <button onclick="clearStorage()" class="flex flex-col items-center justify-center gap-1 text-slate-500 w-20 active:text-red-500">
-            <span class="text-xl">🧹</span>
-            <span class="font-medium text-[11px]">清空</span>
+        <button class="flex flex-col items-center gap-1 opacity-40">
+            <span class="text-xl">🧬</span>
+            <span class="text-[9px] font-bold uppercase">Sync</span>
         </button>
     </nav>
 
     <script>
-        let inventory = JSON.parse(localStorage.getItem('pbm_fridge_v2')) || [];
-        let html5QrScanner = null;
-
-        // --- 核心功能 ---
-        function updateUI() {
-            localStorage.setItem('pbm_fridge_v2', JSON.stringify(inventory));
-            const list = document.getElementById('itemList');
-            const count = document.getElementById('itemCount');
-            list.innerHTML = '';
-            
-            // 依效期排序
-            inventory.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
-            count.innerText = `${inventory.length} 項`;
-
-            if (inventory.length === 0) {
-                list.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm neo-shadow-in-border rounded-xl">冰箱空空如也...</div>`;
-                return;
-            }
-
-            inventory.forEach(item => {
-                const daysLeft = Math.ceil((new Date(item.expiry) - new Date()) / (1000 * 60 * 60 * 24));
-                let statusClass = 'expiry-green';
-                let statusText = `剩 ${daysLeft} 天`;
-                let bgClass = 'bg-white';
-
-                if(daysLeft <= 3) {
-                    statusClass = 'expiry-yellow';
-                    bgClass = 'bg-amber-50/50';
-                }
-                if(daysLeft <= 0) {
-                    statusClass = 'expiry-red';
-                    statusText = '已過期';
-                    bgClass = 'bg-red-50/50';
-                }
-
-                const div = document.createElement('div');
-                div.className = `food-card p-5 flex justify-between items-center ${statusClass} ${bgClass}`;
-                div.innerHTML = `
-                    <div class="flex items-center gap-4">
-                        <div class="text-2xl">📦</div>
-                        <div>
-                            <div class="font-bold text-slate-900 text-base truncate-name" title="${item.name}">${item.name}</div>
-                            <div class="text-xs text-slate-500 mt-1">到期日: ${item.expiry}</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="text-xs font-bold px-3 py-1 rounded-full ${statusLeftColor(daysLeft)}">${statusText}</span>
-                        <button onclick="deleteItem(${item.id})" class="text-red-400 active:text-red-600 text-lg p-1">✕</button>
-                    </div>
-                `;
-                list.appendChild(div);
-            });
+        // 參數化更新邏輯
+        function updateLux(val) {
+            document.getElementById('lux-label').innerText = val + '%';
+            const luxText = val > 70 ? 'Extreme' : (val > 40 ? 'High' : 'Standard');
+            document.getElementById('val-lux').innerText = luxText;
+            document.getElementById('val-light').innerText = (val / 100).toFixed(1);
         }
 
-        // 輔助：根據剩餘天數回傳標籤顏色
-        function statusLeftColor(days) {
-            if (days <= 0) return 'bg-red-100 text-red-700';
-            if (days <= 3) return 'bg-amber-100 text-amber-700';
-            return 'bg-green-100 text-green-700';
-        }
-
-        // --- 食材操作 ---
-        function saveItem(name, date) {
-            // 如果是手動輸入，從 DOM 獲取值
-            if (!name || !date) {
-                name = document.getElementById('foodName').value;
-                date = document.getElementById('expiryDate').value;
-                if(!name || !date) return alert('請填寫完整資訊');
-            }
-
-            const newItem = {
-                id: Date.now(),
-                name,
-                expiry: date,
-                added: new Date().toISOString()
+        // 模擬同步功能
+        function syncData() {
+            const data = {
+                prompt: document.getElementById('targetPrompt').innerText,
+                code: document.getElementById('codeEditor').innerText,
+                timestamp: new Date().toISOString()
             };
+            console.log("One-Tap Syncing...", data);
+            alert("✅ 已導出為 JSON 並同步至 NotebookLM 規範格式");
+        }
 
-            inventory.push(newItem);
-            updateUI();
-            
-            // 重置與關閉手動表單
-            if (document.getElementById('manualForm').style.display === 'flex') {
-                toggleManualForm();
-                document.getElementById('foodName').value = '';
-                document.getElementById('expiryDate').value = '';
+        // 模擬複製功能
+        function copyPrompt() {
+            const text = document.getElementById('targetPrompt').innerText;
+            navigator.clipboard.writeText(text);
+            alert("Prompt 已複製到剪貼簿！");
+        }
+
+        // 物理碰撞感反饋
+        function triggerImpact() {
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate(20); // 行動端輕微震動
             }
         }
-
-        function deleteItem(id) {
-            if(confirm('確定要刪除此食材嗎？')) {
-                inventory = inventory.filter(i => i.id !== id);
-                updateUI();
-            }
-        }
-
-        // --- 互動 UI ---
-        function toggleManualForm() {
-            const form = document.getElementById('manualForm');
-            const content = form.querySelector('.form-content');
-            if (form.classList.contains('hidden')) {
-                form.classList.remove('hidden');
-                form.classList.add('flex');
-                setTimeout(() => {
-                    content.classList.remove('scale-95', 'opacity-0');
-                    content.classList.add('scale-100', 'opacity-100');
-                }, 10);
-            } else {
-                content.classList.remove('scale-100', 'opacity-100');
-                content.classList.add('scale-95', 'opacity-0');
-                setTimeout(() => {
-                    form.classList.remove('flex');
-                    form.classList.add('hidden');
-                }, 300);
-            }
-        }
-
-        // --- QR Code 掃描邏輯 ---
-        function startScanner() {
-            const container = document.getElementById('qr-scanner-container');
-            container.classList.remove('hidden');
-            
-            html5QrScanner = new Html5Qrcode("qr-reader");
-            const qrCodeSuccessCallback = (decodedText, decodedResult) => {
-                console.log(`Code scanned = ${decodedText}`, decodedResult);
-                stopScanner(); // 掃描成功後停止
-
-                try {
-                    // 預期 QR 碼內容為 JSON: {"name": "鮮奶", "expiry": "2023-12-31"}
-                    const data = JSON.parse(decodedText);
-                    if (data.name && data.expiry) {
-                        saveItem(data.name, data.expiry);
-                        alert(`成功掃描：${data.name} (效期: ${data.expiry})`);
-                    } else {
-                        throw new Error('格式不正確');
-                    }
-                } catch (e) {
-                    alert('QR 碼格式錯誤，請確保內容包含食材名稱與日期。');
-                }
-            };
-            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
-
-            // 若要切換鏡頭，可使用 { facingMode: "environment" }
-            html5QrScanner.start({ facingMode: "environment" }, config, qrCodeSuccessCallback);
-        }
-
-        function stopScanner() {
-            if (html5QrScanner) {
-                html5QrScanner.stop().then((ignore) => {
-                    // QR Code scanning is stopped.
-                    document.getElementById('qr-scanner-container').classList.add('hidden');
-                }).catch((err) => {
-                    // Stop failed, handle it.
-                    console.warn("Unable to stop scanning", err);
-                });
-            }
-        }
-
-        // --- 資料管理 ---
-        function exportData() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(inventory, null, 2));
-            const downloadAnchorNode = document.createElement('a');
-            downloadAnchorNode.setAttribute("href", dataStr);
-            downloadAnchorNode.setAttribute("download", `PBM_Fridge_Backup_${new Date().toISOString().slice(0,10)}.json`);
-            document.body.appendChild(downloadAnchorNode);
-            downloadAnchorNode.click();
-            downloadAnchorNode.remove();
-        }
-
-        function clearStorage() {
-            if(confirm('⚠️ 確定要清空所有數據嗎？這無法還原。')) {
-                inventory = [];
-                updateUI();
-            }
-        }
-
-        // --- 初始化 ---
-        updateUI();
     </script>
 </body>
 </html>
